@@ -68,7 +68,10 @@ API. If the connected server is not `joinekx.com`, read the same `/docs/api/` pa
    - Create an identity map for every labeled in-scope component.
    - Name panel buses as `PANEL <tag>`: "Existing Panel 'LPO'" becomes `PANEL LPO`, and
      "Existing Panel P" becomes `PANEL P`. Keep the complete source wording in `description` or
-     evidence.
+     evidence. EKX studies a low-voltage panel bus as a panelboard. When the drawing shows another
+     enclosure, such as a switchboard, MCC, or switchgear, set the bus's `equipmentClass`.
+   - Submit other bus and utility names as the drawing writes them, such as `MAIN DISCONNECT C`.
+     EKX shortens a long one to a tag that fits, such as `MAIN DISC C`.
    - When the drawing does not label a cable or protective device, give it a descriptive name longer
      than 12 characters, such as `Feeder CDP-100 to Panel 2-100`. EKX derives the short tag from the
      connected equipment, such as `CBL_LPO_P` or `CB_2100`, and keeps your wording in the
@@ -95,22 +98,35 @@ API. If the connected server is not `joinekx.com`, read the same `/docs/api/` pa
      wants sized, submit its family, or `use_project_default_series`, without a conductor size.
    - If the drawing states a size but EKX returns no exact catalogue match, keep the stated value and
      ask for catalogue resolution. Do not silently treat a known size as unknown.
+   - Select protective devices with at least a model number, part number, or variant. A
+     manufacturer alone matches too many records and returns `CATALOG_SELECTOR_TOO_BROAD`.
 
    Do not submit coordinates, spacing, handles, or routes.
 4. Unless the user explicitly names an existing target project, call `create_single_line` with a
    new-project target, the complete proposal, and a new idempotency key. Reuse that key only for an
-   exact retry of the same tool call.
+   exact retry of the same tool call. For a large system, about 100 components or more, set the
+   proposal's `partial` to `true` and send only the first part, such as the service and main
+   distribution. Add the remaining components and relationships with `revise_single_line`, at most
+   100 operations per call, each part referring only to components already sent. Include
+   `{ "operation": "set_partial", "partial": false }` in the last revision. EKX never applies a
+   partial proposal; the issues it returns before that last revision are provisional.
 5. If EKX returns blocking issues, collect the complete current issue list. Resolve facts from the
    source locally; present every question requiring user judgment together; then submit all
-   supported changes in one `revise_single_line` call.
+   supported changes in one `revise_single_line` call. A catalogue candidate's label ends with
+   `(EKX catalogue)` or `(private catalogue)`; show that to the user. To leave a catalogue issue
+   open, answer it with `mark_unresolved` on field `catalogCandidateKey` rather than resubmitting
+   the component.
 6. When the build applies, use `get_single_line_import` to confirm the result. Require an
    `appliedVerification` report with zero cable-selection mismatches. Return the selected
    model scope, intentional exclusions, project URL, component and connection counts, unresolved
    limitations, and any concrete failure or paper cut. Confirm that each missing-size cable followed
    the user's chosen disposition, including exact variants, default-family-only selections, and
-   entirely unresolved selections. In an `apply` project, conductor sizes sizing fills are not
-   limitations; say the project was sized. Treat a missing verification report or any mismatch as an import
-   failure. Do not claim a study is available when required inputs remain unresolved.
+   entirely unresolved selections. Compiled limitations are the immutable pre-apply snapshot.
+   In an `apply` project, say the project was sized only when `automaticSizing.state` is `complete`;
+   otherwise report its warnings and `unresolvedConductorCount`. `unverified` means EKX did not
+   record the run's outcome, including an interrupted run; a later Re-size does not rewrite that
+   receipt. Treat a missing verification report or any mismatch as an import failure. Do not claim
+   a study is available when required inputs remain unresolved.
 
 An applied build is an immutable audit record and cannot be revised. If the saved project needs a
 later correction, explain the proposed changes and obtain explicit approval to merge them. Then call

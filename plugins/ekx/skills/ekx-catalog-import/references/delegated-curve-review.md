@@ -1,11 +1,15 @@
-# Delegated curve review
+# Independent curve review
 
-Use this only when the user has explicitly delegated curve approval (SKILL.md, step 7). Give each
-product line to a fresh reviewer agent that did not prepare the import. The reviewer judges the
-source curves only; it calls no EKX tool and edits nothing.
+Use this for every curve import (SKILL.md, step 7). Give each product line to a fresh reviewer
+agent that did not prepare the import. The reviewer judges source evidence and proposed curves;
+it calls no EKX mutation tool and edits nothing. A separate user approval is unnecessary unless
+the user asks to review personally.
 
 ## What to give the reviewer
 
+- The build ID, every curve reference and its exact current review fingerprint.
+- Canonical source and extracted overlay images for every graph, source identity/revision and
+  target part/rating, axes, settings, conditions and tolerance meaning. Missing evidence is a rejection.
 - Review sheets: every rating of the line drawn on log-log axes with equal-length decades, at most
   about 12 ratings per sheet. Draw minimum melt solid, total clear dashed and an average curve
   dotted, using the stored points joined by straight segments, as EKX evaluates them.
@@ -15,7 +19,15 @@ source curves only; it calls no EKX tool and edits nothing.
 - The planned records: rating, voltage, speed, source revision, and whether each is a pair or an
   average curve.
 
-## Accept a rating when all of these hold
+## Review the source and applicability
+
+Verify units and log-axis decades, current reference and any rating scaling, source/target family
+and rating applicability, both authored boundaries, settings, tolerance and total-clearing meaning.
+Compare representative times with the manufacturer source. State any unproved installation
+conditions separately: acceptance of source geometry does not prove installed study usability.
+A source ambiguity needing an engineer choice stays blocked until that choice is supplied.
+
+## Check rating patterns when applicable
 
 1. Each curve falls as current rises. A vertical step (two points at one current) or a small dip of
    a few percent near the slow top of a fuse curve is acceptable; EKX reads it conservatively.
@@ -33,8 +45,15 @@ class (Class J and RK time-delay fuses hold at least 10 s at 500%; Class CC, Cla
 supplementary fuses are defined at 200%), and a library's speed label is not a fuse class. Do not
 reject a rating only because its curve covers part of the range.
 
+On a band several ratings share, the lowest rating's curve keeps the printed list ("60A, 70A, 80A,
+90A, 100A") as its name, and that list is what gives each other rating its copy. Do not ask for it
+to be renamed; the import refuses a name or rating correction on a shared band.
+
 ## Output and use
 
-The reviewer returns accept or reject for every planned rating, with a one-sentence reason for each
-rejection. Leave rejected ratings out of the build, accept the curves of accepted ratings with their
-current review fingerprints, and report the reviewer's decisions and reasons to the user.
+The reviewer returns accept or reject for every curve reference and fingerprint, with a concise
+reason and the source comparisons supporting its decision. Keep the decision with the review
+packet. Accept only that unchanged fingerprint; retrieve fresh images and request a new independent
+review after a correction. For rejected curves, use the offered correction or rejection operations
+and preserve a required-curve blocker when no usable curve remains. Report decisions, saved links
+and remaining limitations to the user.

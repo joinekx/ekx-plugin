@@ -47,7 +47,8 @@ the PDFs to support@joinekx.com so EKX makes the import for them. EKX has no bro
   target. Both inputs use the same process, review, revise, and persisted-result tools.
 - Download the applicable original manufacturer tripping PDF to double-check ETAP units, settings,
   boundary meaning, and applicability. A nominal manufacturer line need not equal a tolerance band.
-  Report discrepancies; do not reshape native points to force agreement. Keep this comparison
+  The manufacturer's published curve or drawing governs; differing ETAP values are recorded, not
+  used. Report discrepancies; do not reshape native points to force agreement. Keep this comparison
   separate from PDF digitization and do not claim ETAP was verified when the reference is unavailable.
 
 ## Names
@@ -63,7 +64,10 @@ not by rewording until the check passes.
 
 1. Confirm the attached sources are local PDFs. Accept a datasheet, a TCC, or both; a source hint is
    optional and never overrides EKX's document classification. Refuse more than three files, a file
-   over 90 MiB, a package over 270 MiB, or a PDF over 500 pages. Do not print document contents.
+   over 90 MiB, a package over 270 MiB, or a PDF over 500 pages. When curves are in scope, all
+   sources together may have at most 24 pages, because every page must be examined; a larger set
+   fails before extraction. Supply the curve and settings pages, for example an excerpt of a
+   long curve book, and say which pages it holds. Do not print document contents.
    For downloaded documents, check the `%PDF-` signature and parse the page count before creating
    the build. An HTTP 200 response or `.pdf` filename can still contain an HTML download wrapper.
    For Siemens source lookup, use the notes below. When a manufacturer site refuses scripted
@@ -98,7 +102,8 @@ not by rewording until the check passes.
    An interrupted exact upload may be retried. If a ticket expires or is lost, call
    `refresh_catalog_import_upload` with that source's current `uploadGeneration` and a new
    idempotency key, then retry that source with the replacement generation.
-5. Call `process_catalog_import` with the current version and a fresh idempotency key. Reuse that
+5. Call `process_catalog_import` with the build's `currentVersion` as `expectedVersion` (the
+   top-level `version` is the response format) and a fresh idempotency key. Reuse that
    key only while the outcome of this exact mutation is unknown. Poll `get_catalog_import` with
    bounded backoff. GET never advances work: when `resume_processing` is offered, call
    `process_catalog_import` again with the current version and a new key.
@@ -112,18 +117,16 @@ not by rewording until the check passes.
    lists the candidates covered by the shared source and overlay; fetch any remaining candidates
    separately. Inspect the canonical source and extracted overlay for every listed curve. Missing
    images, unsupported geometry, or unresolved applicability remain blockers.
-   Show the user both images and your comparison with the manufacturer source, and get the user's
-   explicit approval for each curve before sending `accept_curve`. When the user explicitly
-   delegates approval, a fresh reviewer agent that did not prepare the import may approve instead:
-   give it the images or a review sheet of the line and the manufacturer comparison, have it record
-   accept or reject with a one-sentence reason per curve, and report its decisions to the user.
-   Follow [Delegated curve review](references/delegated-curve-review.md). Include the curves in the same
-   consolidated question as the other remaining decisions. Submit `accept_curve` with the exact
-   current review fingerprint. After calibration, metadata, association, redigitization, or render
-   correction, retrieve and inspect both images again and ask again before accepting. When an image
-   is too large to show inline, the tool returns its EKX link instead; ask the user to review it and
-   do not accept that curve on your own. Once applied, give the user the catalogue links so they can
-   open and review what was created.
+   Have a fresh independent reviewer agent that did not prepare the import inspect both images
+   and the manufacturer comparison. Agent review is the default; an import request authorizes this
+   review without a separate user approval. Follow [Independent curve review](references/delegated-curve-review.md).
+   Send `accept_curve` only for a reviewer-accepted curve with its exact current review fingerprint.
+   After calibration, metadata, association, redigitization, or render correction, retrieve both
+   images and obtain a fresh independent decision for the new fingerprint. If images or a reviewer
+   are unavailable, keep the curve pending and report the specific gap. Keep engineering choices
+   that the source cannot settle in the consolidated user question; curve review does not invent
+   those choices. Honour a user request to review personally. Report each review decision and,
+   once applied, give the user the saved catalogue links.
 8. Call `revise_catalog_import` with the complete compatible set of resolutions and a fresh
    idempotency key. Each call accepts at most 20 operations; split larger sets into batches and read
    the current build between batches. Preserve approval only for unchanged reviewed fingerprints.
@@ -141,11 +144,24 @@ not by rewording until the check passes.
    an older retained summary omits those fields. Make clear that catalogue import does not modify a
    project or run a study.
 
+## Fuse curve meaning
+
+For `CURVE_MEANING_REQUIRED`, obtain the engineer's explicit minimum-melt, average-melt or total-clear
+choice in the consolidated review question. Submit it through the offered metadata correction:
+minimum melt uses `curveType: "minimum_melt"` and a null clearing basis; average melt uses
+`curveType: "total_clear"` with `clearingTimeBasis: "average_melt_time"`; total clear uses
+`curveType: "total_clear"` and a null basis. EKX retains and discloses the engineer's assumption.
+A model proposal supplies no engineer choice. After normalization, inspect the fresh source and
+overlay and obtain its separate independent review before acceptance. Reject a curve the engineer declines
+to classify. Completion means the saved result retains the choice and its assumption.
+
 ## Fuse interrupting ratings
 
 Capture source-supported ratings in `configuration.documentedInterruptingRatings`, including volts,
 kA, AC/DC basis, certification, standard, and explicit part or current-range applicability. Keep
 listed and self-certified ratings separate and cite the page establishing both value and scope.
+An AC rating the source states for a power frequency (50 Hz beside 60 Hz) keeps `frequencyHz`, one
+entry per frequency, and then sets no legacy scalar, which a study at either frequency would read.
 Use whole-series applicability only when the manufacturer says it covers the entire series.
 A rating mentioned only in a description or legacy scalar requires structured evidence review.
 Part-specific tables take precedence over shared entries. Preserve existing calculation fields;

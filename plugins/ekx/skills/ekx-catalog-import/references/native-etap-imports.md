@@ -70,14 +70,12 @@ Vendor-wide library exports (manifest `source_type: "etap_vendor_library_point_e
 every manufacturer in one layout. Their fuse records are importable. When the inspection
 reports `averageCurve: true`, import one trace as `published_time_current`; never label an average curve as minimum melt or total clear.
 Allen-Bradley TM v11 records support inspection only; their raw parameters and trace counts do not
-establish approved units or configured operating curves. Conversion remains unavailable (see the
-[native intake limits](../../../../../src/lib/etap-import/README.md#interpretation-limits)).
+establish approved units or configured operating curves. Conversion remains unavailable.
 The exact Siemens JD6-A 300 A 240 V version 9 TM record SID 785098 is importable. Its
 `thermal_magnetic` interpretation uses native rated-current multiples, thermal traces 1/2, no
 magnetic trace mapping, fixed Ir 300 A, and the exact native dial pickup (dial 5 is
 1959.8999977111816 A). The importer assembles the stored magnetic line parameters and retains a
-structured 240 V AC curve condition. Other voltage branches need their own source. See
-[the reviewed native mapping](../../../../../src/lib/etap-import/README.md).
+structured 240 V AC curve condition. Other voltage branches need their own source.
 Other record types return `NATIVE_ETAP_UNSUPPORTED_RECORD_TYPE`. A collection manifest over the
 2 MiB request limit cannot be sent yet; report it instead of trimming the manifest.
 
@@ -123,10 +121,11 @@ these native settings.
 The current electronic adapter generates separate unsmoothed function bands. It does not assemble
 an LI/LSI operating characteristic or synthesize minimum-time floors and breaker clearing tails.
 Check pickup tolerances, delay reference, minimum times and clearing boundaries independently
-against the manufacturer drawing. Preserve discrepancies as source differences, not corrections
-to ETAP. Do not claim a complete usable breaker curve merely because the function bands import.
-If completing the requested import requires extending this behavior or choosing which source
-governs a conflicting value, surface that design decision before changing the interpretation.
+against the manufacturer drawing. The manufacturer's published curve or drawing governs;
+differing ETAP values are recorded, not used. EKX applies a manufacturer reading only through a
+reviewed mapping pinned to the record, such as the ETU 320 100 A reading; until one exists, report
+the difference rather than importing the ETAP value as if it were the manufacturer's. Do not claim
+a complete usable breaker curve merely because the function bands import.
 
 For the supported Siemens 3VA5440 TM120M1 400 A MCP export, use the `magnetic`
 interpretation when importing configured instantaneous protection. Supply the two magnetic trace
@@ -170,10 +169,12 @@ result gives that record's `inspectionFingerprint`, `rating`, `libraryFacts` and
   multiple.
 
 Ratings ending in A, E or C, or bare numbers, import as amperes when the record's rated current
-equals that number. R ratings (`9R`) are not amperes and are left out, as are records with damaged
-traces or a rated current that differs from the label. Report each left-out record and its reason
-from the build's `limitations`. Each curve name keeps its own record's revision, such as
-`LPJ-SP · 125 A minimum melt (ETAP 05/02)`. A native build can save up to 200 curves; accept them at
+equals that number. An R rating (`9R`) is not amperes: the part imports at the record's stated
+rated current with a limitation asking you to confirm that current against the manufacturer
+datasheet, so tell the user. Records with damaged traces, or a rated current that differs from the
+label, are left out. Report each limitation and each left-out record with its reason from the
+build's `limitations`. Each curve name keeps its own record's revision, such as
+`LPJ-SP · 125 A minimum melt (ETAP 05/02)`. A native build can save up to 500 curves; accept them at
 most 20 operations per revision.
 
 ## Process and review
@@ -190,8 +191,8 @@ most 20 operations per revision.
    melt and total clear, check that the average curve lies between them and report the currents
    compared at a stated time. The points stay as exported.
 5. Submit `accept_curve` through `revise_catalog_import` only after verifying the current fingerprint
-   and relevant evidence and getting explicit approval of each curve, from the user or from the
-   reviewer they delegated to (SKILL.md, step 7). Reject incorrect
+   and relevant evidence and obtaining independent agent review of each curve (SKILL.md, step 7).
+   Honour a user request for personal review. Reject incorrect
    interpretations; never edit point arrays in a revision or apply an extra tolerance to an already
    bounded band.
 6. Verify `get_catalog_import` reports `applied`. Report catalogue links, saved curve count,

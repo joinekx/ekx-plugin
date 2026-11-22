@@ -8,6 +8,6 @@
     "url": "https://joinekx.com"
   },
   "homepage": "https://joinekx.com/docs/api/connect-an-ai-agent",
-  "repository": "https://github.com/joinekx/ekx",
+  "repository": "https://github.com/joinekx/ekx-plugin",
   "keywords": ["electrical", "single-line diagram", "protection", "catalogue", "tcc"]
 }
