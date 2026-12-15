@@ -100,6 +100,8 @@ API. If the connected server is not `joinekx.com`, read the same `/docs/api/` pa
      ask for catalogue resolution. Do not silently treat a known size as unknown.
    - Select protective devices with at least a model number, part number, or variant. A
      manufacturer alone matches too many records and returns `CATALOG_SELECTOR_TOO_BROAD`.
+   - Before writing protective-device selectors, search `GET /api/v1/catalog-parts` (scope
+     `catalog:read`) and copy a returned row's `selectors`; do not probe with throwaway proposals.
 
    Do not submit coordinates, spacing, handles, or routes.
 4. Unless the user explicitly names an existing target project, call `create_single_line` with a

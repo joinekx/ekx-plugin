@@ -5,7 +5,23 @@ agent that did not prepare the import. The reviewer judges source evidence and p
 it calls no EKX mutation tool and edits nothing. A separate user approval is unnecessary unless
 the user asks to review personally.
 
-## What to give the reviewer
+## Read the PDF before revealing the proposed curve
+
+For a PDF, give the reviewer the unmarked original page, revision and requested product, rating,
+boundary and conditions first. Keep the overlay, proposed values and preparer’s interpretation
+out of this first reading. Have the reviewer record the following observations independently.
+
+- Read the label and its neighbours from an original-resolution crop. Include all nearby trace
+  starts or the entire leader to its arrowhead. List the labels in order and identify exactly
+  where the requested line starts. A second vote on the same reduced preview can repeat the
+  same mistake. If the labels are still indistinct, retrieve the original or leave review pending.
+- Read at least two labelled ticks on each axis, including units and any multiplier. Check each
+  inset separately. Record both endpoints, any continuation, and readings at a knee and in the
+  fast section. On a steep run, compare current at fixed time as well as time at fixed current.
+- Distinguish an actual end from clipping at the printed border. Inspect overlaps and the last
+  visible segment closely. Never add a continuation from a different publication to match a table.
+
+## Compare with the proposal after recording the source reading
 
 - The build ID, every curve reference and its exact current review fingerprint.
 - Canonical source and extracted overlay images for every graph, source identity/revision and
@@ -50,6 +66,11 @@ On a band several ratings share, the lowest rating's curve keeps the printed lis
 to be renamed; the import refuses a name or rating correction on a shared band.
 
 ## Output and use
+
+Compare the recorded readings with the normalized overlay. Resolve differences from a sharper crop,
+a different landmark or a matching manufacturer table. Agreement on the wrong label or a trace
+ending early can survive every shape check. Reject any unresolved material discrepancy and report
+the affected interval, label or endpoint so the preparer can correct it.
 
 The reviewer returns accept or reject for every curve reference and fingerprint, with a concise
 reason and the source comparisons supporting its decision. Keep the decision with the review

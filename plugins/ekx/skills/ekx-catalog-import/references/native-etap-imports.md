@@ -1,9 +1,9 @@
 # Import native ETAP data
 
 Use existing ETAP numerical exports when supplied. This path does not digitize PDFs. It either adds
-curves to an exact existing private catalogue record or, for a fuse product line or a Siemens BLH
-or QRH2 breaker line with no record yet, creates a private record and parts from facts in the ETAP
-library, under the family name you state. It uses the same review and
+curves to an exact existing private catalogue record or, for a fuse product line or a fixed
+thermal-magnetic breaker line with no record yet, creates a private record and parts from facts in
+the ETAP library, under the family name you state. It uses the same review and
 atomic apply workflow as PDF imports.
 
 ## Prepare the packet
@@ -31,6 +31,65 @@ The entire request has a 2 MiB limit.
 - `series` and `recordName` (only without a target): the names of the record the build creates.
   See "Name the record".
 
+## Generic trip-record packets
+
+Any ETAP thermal-magnetic trip record can be sent as a generic packet; no record needs to be on an
+EKX list first. EKX reads the decrypted bytes itself and imports the record when its layout is a
+fixed release it can decode: fixed thermal element, fixed instantaneous pickups, a flat stored
+clearing time, in ETAP 24.0.2's TM serializer version 9, 10 or 11. Otherwise
+`inspect_etap_catalog_import` returns `NATIVE_ETAP_LAYOUT_UNMAPPED` with a `reason` and a message
+saying what EKX cannot decode, such as `magnetic_adjustable` (an instantaneous dial, as on Siemens
+LD6-A), `magnetic_vectors`, `sloped_clearing_line`, `thermal_adjustable`, `frame_link` or
+`etap_version`. Report that reason; do not edit the bytes or fall back to digitizing.
+
+Send the manifest as `manifestText`:
+
+```json
+{
+  "schema_version": "1.0.0",
+  "kind": "etap_native_trip_record_manifest",
+  "library_sha256": "<sha256 of the .lib>",
+  "decryptor_dll_sha256": "<sha256 of etapsdb64.dll>",
+  "collector_sha256": "<sha256 of the collector>",
+  "records": [{ "file": "787547.json", "stream_sid": 787547, "sha256": "<sha256 of the record text>" }]
+}
+```
+
+and each record as `recordText`, with `recordFile` its `file`:
+
+```json
+{
+  "schema_version": "1.0.0",
+  "kind": "etap_native_trip_record",
+  "library_sha256": "...", "decryptor_dll_sha256": "...", "collector_sha256": "...",
+  "trip": { "stream_sid": 787547,
+    "stream_path": "Root Entry/Trip Thermal Magnetic/Siemens/HBL (2,3P)/100/Data",
+    "encrypted_size_bytes": 680, "encrypted_sha256": "...",
+    "decrypted_size_bytes": 640, "decrypted_sha256": "...", "decrypted_base64": "..." },
+  "frame": { "stream_sid": 1034000,
+    "stream_path": "Root Entry/LVBR_ANSI_AC_Molded Case/Siemens/HBL/0\ufff024/3/100/Data",
+    "encrypted_size_bytes": 154, "encrypted_sha256": "...",
+    "decrypted_size_bytes": 114, "decrypted_sha256": "...", "decrypted_base64": "..." },
+  "pointer": { "stream_sid": 1034004,
+    "stream_path": "Root Entry/LVBR_ANSI_AC_Molded Case/Siemens/HBL/0\ufff024/3/100/_TM_...",
+    "size_bytes": 46, "sha256": "...", "base64": "..." }
+}
+```
+
+The trip and frame streams are the decrypted bytes; the pointer stream is sent as stored. Paths are
+exactly as ETAP stores them (a "." is U+FFF0). The frame is the `Data` stream of the breaker frame
+folder that lists the trip, and the pointer is that folder's `_TM_` stream naming it; EKX takes the
+voltage and pole count from that folder. The decryptor must be the audited ETAP 24.0.2
+`etapsdb64.dll`.
+
+Interpret an admitted record (collection `etap_native_tm`) like BLH below: `thermal_magnetic`
+with `thermal_1` lower and `thermal_2` upper, `currentUnit: { kind: "rated_current_multiple",
+referenceAmps: <rating> }`, `thermalPickupAmps` equal to `ratingAmps`, `instantaneousPickupAmps` a
+nominal inside the stored band `fixedRelease.fixedInstantaneous` reports, and `domain: { maxAmps }`.
+EKX extends each overload boundary that stops short along its last stored segment to its pickup
+and records that on the curve. Without a target, name the maker's family in `series`; records in
+one build must share one Ii multiple of In.
+
 ## Name the record
 
 A build without a target must state the maker's product family as `series: { value, evidence }`,
@@ -48,7 +107,7 @@ A part number is a real orderable catalogue number. Give a record `partNumber: {
 only when a source shows that number; never build one from the series and rating. Without one the
 part is named by its variant, the ETAP rating such as `100 A` or `12R`, and the app shows it as
 `LPJ-SP · 100 A`.
-- `completeMissingFixedSettings`: use `true` only for one supported P10022 BL 100 A or CED6
+- `completeMissingFixedSettings`: use `true` only for one supported BL 100 A or CED6
   125 A configured thermal-magnetic record targeting the exact private manufacturer-facts
   record with `skuId: null`. It completes missing fixed thermal/magnetic types and the reviewed
   nominal instantaneous multiple with ETAP-derived provenance, in the same approved package.
@@ -162,9 +221,10 @@ result gives that record's `inspectionFingerprint`, `rating`, `libraryFacts` and
   creates a private record and one part per record with rated current, rated voltage and the AC
   interrupting rating, all labelled as ETAP library facts. Resolve `POSSIBLE_IDENTITY_MATCH` with
   the user; choose the existing record when it is the same product.
-- Siemens BLH or QRH2 records without a target create an integrated fixed thermal-magnetic
-  breaker record named by the family you state (`QRH2`, `BLH`), with the trip model without ETAP's
-  decorations as `tripUnit`, the shared Ii multiple as `magneticFixedMult`, 240 V, three poles, and
+- Siemens BLH or QRH2 records, or generic trip records, without a target create an integrated
+  fixed thermal-magnetic breaker record named by the family you state (`QRH2`, `BLH`, `HBL`), with
+  the trip model without ETAP's decorations as `tripUnit`, the shared Ii multiple as
+  `magneticFixedMult`, the frame's voltage and poles (240 V, three poles for BLH and QRH2), and
   parts such as `QRH2 · 200 A`. Send one build per frame model; all its records must share one Ii
   multiple.
 

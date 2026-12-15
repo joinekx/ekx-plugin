@@ -37,14 +37,20 @@ the PDFs to support@joinekx.com so EKX makes the import for them. EKX has no bro
 
 ## Choose the input
 
+- For Siemens time-current curves, [check EKX and EasyTCC first](references/siemens-characteristics-downloads.md).
+  If you need the original drawing, use Siemens Industry Online Support in a normal browser.
+  An empty SiePortal tab or HTTP 403 from a script does not establish that a curve is unavailable.
 - When ETAP exports are supplied or requested, import their original numerical data with
   `create_etap_catalog_import`. Do not replace them with digitized PDF curves or stop at facts-only
   completion. Read [Native ETAP imports](references/native-etap-imports.md).
 - Use `create_catalog_import` for manufacturer datasheet and TCC PDFs. The PDF upload restriction
   belongs to that tool; it does not prohibit native ETAP input through the native tool.
 - For a new device with ETAP curves, first import its manufacturer facts, then target the exact
-  applied catalogue record with the native ETAP build. For an existing record, start with that exact
-  target. Both inputs use the same process, review, revise, and persisted-result tools.
+  applied catalogue record with the native ETAP build; a fixed thermal-magnetic breaker or a fuse
+  line can instead be created from the ETAP record itself. For an existing record, start with that
+  exact target. Any ETAP thermal-magnetic trip record may be collected and sent as a generic
+  trip-record packet; EKX decides from its bytes whether it can import it and says why not.
+  Both inputs use the same process, review, revise, and persisted-result tools.
 - Download the applicable original manufacturer tripping PDF to double-check ETAP units, settings,
   boundary meaning, and applicability. A nominal manufacturer line need not equal a tolerance band.
   The manufacturer's published curve or drawing governs; differing ETAP values are recorded, not
@@ -70,9 +76,10 @@ not by rewording until the check passes.
    long curve book, and say which pages it holds. Do not print document contents.
    For downloaded documents, check the `%PDF-` signature and parse the page count before creating
    the build. An HTTP 200 response or `.pdf` filename can still contain an HTML download wrapper.
-   For Siemens source lookup, use the notes below. When a manufacturer site refuses scripted
-   downloads, a distributor's copy of the same manufacturer document is acceptable after its title,
-   document number, and revision match; otherwise ask the user to download the PDF.
+   For Siemens, follow the [curve lookup sequence](references/siemens-characteristics-downloads.md).
+   If a manufacturer refuses a scripted download, you can use a distributor's copy after matching
+   the title, document number and revision. Ask for an attachment only if the required original
+   remains unavailable after checking the applicable public sources.
    Prefer a datasheet for the exact part over a regional product catalogue. A large catalogue is
    accepted, but EKX samples a bounded number of pages per package, so a document covering many
    unrelated devices gives the extractor less evidence for the requested one. Reach for the
@@ -87,6 +94,10 @@ not by rewording until the check passes.
    TCC, first resolve the supplied EKX catalogue URL or UUID to its exact `targetCatalogId`, then set
    `importMode` to `curves_only` and `curveRequirement` to `required`. Never rely on fuzzy identity
    matching.
+   When the request is for both minimum melting and total clearing for one exact fuse part,
+   also send `requiredFusePairPartNumber` with the full orderable part number and set
+   `curveRequirement` to `required`. A designation or current alone cannot identify the part.
+   Check that both curves were saved. A waiver omits both and leaves the request incomplete.
    Take the UUID directly from an exact catalogue URL or a prior build's `appliedSummary.records`.
    Use `get_catalog_import` to verify that prior build. The catalogue import tools do not expose a
    general saved-catalogue GET or MCP resources endpoint; do not search for those, scrape a login
@@ -117,8 +128,10 @@ not by rewording until the check passes.
    lists the candidates covered by the shared source and overlay; fetch any remaining candidates
    separately. Inspect the canonical source and extracted overlay for every listed curve. Missing
    images, unsupported geometry, or unresolved applicability remain blockers.
-   Have a fresh independent reviewer agent that did not prepare the import inspect both images
-   and the manufacturer comparison. Agent review is the default; an import request authorizes this
+   For a PDF, start a fresh independent reviewer as soon as the unmarked source and target are
+   available. Have it read the original labels and endpoints before showing it the proposed
+   overlay or your conclusions. Then have it inspect both images and the manufacturer comparison.
+   Agent review is the default. An import request authorizes this
    review without a separate user approval. Follow [Independent curve review](references/delegated-curve-review.md).
    Send `accept_curve` only for a reviewer-accepted curve with its exact current review fingerprint.
    After calibration, metadata, association, redigitization, or render correction, retrieve both
@@ -217,17 +230,15 @@ requested part number. For example, open
 [3VA6460-0HL41-0AA0](https://sieportal.siemens.com/en-ww/products-services/detail/3VA6460-0HL41-0AA0).
 Download the datasheet PDF from the product page, or append `?tree=CatalogTree#specifications`
 to open **Specifications**, then click the **Technical data** tab to inspect device facts.
-The import requires a local PDF; the technical-data tab helps verify facts but is not an upload.
+The PDF workflow requires a local PDF. Use the technical-data tab to verify facts.
 
 Siemens Mall also has a direct datasheet endpoint at
 `https://mall.industry.siemens.com/teddatasheet/?format=PDF&caller=Mall&mlfbs=<part-number>&language=en`.
 Check the PDF against the exact requested part; do not treat HTML as a PDF or infer missing facts.
 
-For Siemens support characteristics documents, read
-[Siemens characteristics downloads](references/siemens-characteristics-downloads.md). It gives the
-public document API sequence using ordinary HTTP requests. Discover the actual `PdfLink`; do not
-guess an attachment filename from the drawing title. A failed SIMARIS exact-part lookup does not
-prove the PDF is unavailable. If Siemens refuses the request, ask the user to download the PDF.
+For a tripping drawing, follow [Siemens curve lookup](references/siemens-characteristics-downloads.md).
+Search by model prefix in Industry Online Support and use the returned `PdfLink`. A product
+datasheet and a tripping drawing serve different purposes.
 
 ## Recovery and stopping rules
 

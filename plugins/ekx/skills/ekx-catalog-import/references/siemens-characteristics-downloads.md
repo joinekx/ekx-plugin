@@ -1,72 +1,54 @@
-# Download Siemens characteristics PDFs
+# Find Siemens time-current curves
 
-Use this for public Siemens Industry Online Support document links. It uses ordinary public HTTP
-requests only: no login, API key, browser session, or browser impersonation. If Siemens refuses a
-request (HTTP 403, "Access Denied", a bot check, or a sign-in page), stop and ask the user to
-download the PDF in their browser and attach it. Do not try to get around the refusal.
+## Check EKX first
 
-## Retrieve the real attachment
+1. Search the built-in and workspace catalogues for the exact order code. Verify the returned
+   part number, pole count, trip rating and curve. A search for HQR23B100 previously returned
+   HQR23B200, a different rating. Reuse a matching reviewed curve when it covers the request.
+2. For North American breakers, check [Siemens EasyTCC](https://sandy.compas.siemens-info.com/where-can-i-find-time-current-curves-for-wl-circuit-breakers_4521.html).
+   If the workspace already has the library, use `GET /api/v1/catalog-builds/easytcc` with
+   `catalog:read` and the required workspace access. See the [EKX import guide](https://joinekx.com/docs/api/catalog-builds)
+   for setup and table queries. Check the order code against [SpeedFax section 7, PDF pages 29 and 40](https://support.industry.siemens.com/cs/attachments/110007400/SF-17-Sect-07-ALL-web1.pdf#page=29).
+3. Use the browser steps below when a drawing is needed, including when the user requested
+   the PDF itself. Raw EasyTCC tables require review before use. These three built-in EasyTCC
+   bands establish operating times only. They do not establish total clearing time.
 
-Take the numeric document ID from the user's URL. In one HTTP session that keeps cookies, open the
-document page, initialize the public application, then request its document metadata. Use the
-returned `PdfLink`, not a guessed filename based on the title. The filename can include a different
-identifier, device details and a timestamp.
+| Three-pole part | Family and style | Trip | EasyTCC S20250402 frame row |
+|---|---|---:|---:|
+| B390HH | EQ Frame - Rev, HBL 3P | 90 A | 5057 |
+| B3100HH | EQ Frame - Rev, HBL 3P | 100 A | 5047 |
+| HQR23B100 | QR Frame, HQR2 | 100 A | 5228 |
 
-This sequence worked for document `109824381`. Adapt the document ID and working directory. Do not
-print or save cookies or headers. On Windows, run `curl.exe`, not the PowerShell `curl` alias.
+For example, append `?table=Breaker_TMTFrameCurves&field=FrameSizeID&value=5057` to the
+EasyTCC endpoint. The older EQ Frame and the two-pole B290HH00S01 have different applicability.
 
-```sh
-doc=109824381
-origin=https://support.industry.siemens.com
-jar=siemens-cookies.txt
-page="$origin/cs/document/$doc?lc=en-WW"
-xhr=(-H "Referer: $page" -H "X-Requested-With: XMLHttpRequest" -H "Accept: application/json")
+## Find the original PDF in a browser
 
-curl --fail --silent --show-error --max-time 30 -c "$jar" -b "$jar" "$page" -o /dev/null
-curl --fail --silent --show-error --max-time 30 -c "$jar" -b "$jar" "${xhr[@]}" \
-  "$origin/webbackend/api/Initialization/InitializeClient?region=ww&language=en&networks=Internet" -o /dev/null
-curl --fail --silent --show-error --max-time 30 -c "$jar" -b "$jar" "${xhr[@]}" \
-  "$origin/webbackend/api/DocumentContents/DetailedDocument?localeGroupId=$doc&language=en&networks=Internet&region=ca" \
-  -o metadata.json
-```
+On 13 December 2026 a plain server request returned **HTTP 403**. The public Siemens support
+search worked in a fresh browser session. Start there even if **Documents & Downloads** on
+SiePortal is empty. Skip scripted HTTP retries.
 
-Read `PdfLink`, `FileName`, `FileSizeInBytes`, and `Title` from `metadata.json`. Resolve `PdfLink`
-against the origin, confirm it is an `https://support.industry.siemens.com/` URL, then download it
-with the same cookie jar:
+1. Open [Siemens Industry Online Support initialization](https://support.industry.siemens.com/webbackend/api/Initialization/InitializeClient?region=ww&language=en&networks=Internet)
+   in a normal browser. Keep the same session for the following links. The responses are JSON.
+2. If you know the numeric document ID, skip to step 3. Otherwise open the
+   [model search](https://support.industry.siemens.com/webbackend/api/GlobalSearch/SearchDocuments?language=en&region=ca&networks=Internet&%24search=3VA6580&%24top=100).
+   Replace `3VA6580` with the model prefix, dropping `US2:`. For manuals also try the quoted
+   order code and the US region. Inspect `Documents` for `Type=Characteristic`, `Title` and
+   `ForProductsText`. Narrow the query when `HitCount` exceeds the number returned. Distinguish
+   tripping drawings from let-through and I²t plots.
+3. Open [document metadata](https://support.industry.siemens.com/webbackend/api/DocumentContents/DetailedDocument?localeGroupId=109780078&language=en&networks=Internet&region=ca)
+   with the selected `LocaleGroupId`. Resolve `PdfLink` against `https://support.industry.siemens.com`.
+   Open that exact HTTPS attachment in the browser. Siemens may redirect to
+   `https://cache.industry.siemens.com`. A guessed filename can return 410.
+4. Verify the original bytes start with `%PDF-` and match `FileSizeInBytes`. Record the SHA-256,
+   parse the page count and inspect the drawing, revision, trip unit, poles, rating and conditions.
+   The example above returned [3VA6580 ETU350 800 A DS02](https://support.industry.siemens.com/cs/attachments/109780078/pdf_245aUD_02_I-t_3VA6580_Jim-ETU350_LSI_800A_202304181148219824.pdf),
+   document `109780078`, 460,920 bytes. Retrieval alone does not approve a curve.
 
-```sh
-curl --fail --silent --show-error --max-time 60 -c "$jar" -b "$jar" "<resolved PdfLink>" -o "<FileName>"
-```
-
-Check that the file starts with `%PDF-` and that its byte count equals `FileSizeInBytes`. Then read
-its page count, render and inspect it. Confirm the drawing number, model, rating, trip unit, pole
-count and applicable conditions before using it as evidence. HTTP 200 or an application/pdf header
-alone is insufficient. Upload the original unchanged bytes to EKX when the task calls for importing
-curves; retrieving or inspecting a PDF does not accept its curves.
-
-## Find a document from a model number
-
-When no support document ID is known, initialize the same public session, then GET
-`/webbackend/api/GlobalSearch/SearchDocuments` with `language=en`, `region=ca`,
-`networks=Internet`, `$search=<model prefix>`, and `$top=100`. Inspect `Documents` entries with
-`Type=Characteristic`: `Title` distinguishes tripping, let-through and I²t plots, while
-`ForProductsText` gives applicability. Use the selected `LocaleGroupId` with `DetailedDocument`
-as above, then verify the actual PDF. Do not treat `HitCount` as the number of returned entries.
-
-For example, searching `3VA5240` found the three/four-pole TM210 40 A tripping drawing
-L1V30040333872A DS03, document `109773560`. The original PDF confirms 40 A rated current and
-400 A instantaneous pickup. Separate two-pole, let-through and I²t documents also appeared; they
-are not substitutes for the requested three-pole time-current curve.
-
-## Limits
-
-- Preserve `networks=Internet` capitalization. The sequence uses worldwide English for
-  initialization and Canadian English for document metadata.
-- A title-derived attachment URL can return 410 even when the real PDF is current. Rediscover
-  `PdfLink` through metadata. A SIMARIS exact-product 404 is a separate lookup failure.
-- Keep TLS verification on. Never use `curl -k` or disable certificate checks.
-- If a step fails, report the failing step and HTTP status and ask the user for the PDF. Do not
-  loop, and do not work around a sign-in, entitlement, or bot-protection response.
+If the browser also returns 403, a sign-in page or a bot check, stop that request. Keep TLS
+verification on and cookies in the browser. Check other public Siemens publications or a
+distributor copy with the same title, document number and revision. Ask for an attachment only
+if the required original is still missing. State which source and step failed.
 
 ## Verified example
 
