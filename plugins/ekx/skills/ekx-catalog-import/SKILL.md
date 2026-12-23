@@ -98,6 +98,10 @@ not by rewording until the check passes.
    also send `requiredFusePairPartNumber` with the full orderable part number and set
    `curveRequirement` to `required`. A designation or current alone cannot identify the part.
    Check that both curves were saved. A waiver omits both and leaves the request incomplete.
+   In an enabled development trial for a single printed curve on an existing private fuse,
+   use required curves-only mode and set `fuseMeasurement` to the exact `partNumber`,
+   `ratingAmps`, `version: 1` and printed `role` (`average_melt`, `minimum_melt` or `total_clear`).
+   Include the order table. Never split a requested pair into single measurements.
    Take the UUID directly from an exact catalogue URL or a prior build's `appliedSummary.records`.
    Use `get_catalog_import` to verify that prior build. The catalogue import tools do not expose a
    general saved-catalogue GET or MCP resources endpoint; do not search for those, scrape a login
@@ -118,6 +122,17 @@ not by rewording until the check passes.
    key only while the outcome of this exact mutation is unknown. Poll `get_catalog_import` with
    bounded backoff. GET never advances work: when `resume_processing` is offered, call
    `process_catalog_import` again with the current version and a new key.
+   On a measured build offering `get_measurement_source`, use `get_catalog_measurement_source`
+   or the byte-identical local PDF. Check the source hash. Give a fresh reviewer the original
+   documents and target before sharing your selection. For `measure_fuse`, supply the issue key
+   and a `proposal` with `version: 1`, source ID (`sourceId`), `sha256`, `uploadGeneration`,
+   one-based `page`, and the complete chart `region` as fractional page edges `{x0,y0,x1,y1}`.
+   Send five `anchors` from top to bottom, marking the two ends and three separated interior
+   locations. Use [x,y] pairs in unrotated PDF points from the original page's top left.
+   On an upright scan, use this operation only for a single minimum-melt or total-clearing
+   line with a printed ampere rating. Check every bend, both endpoints and the label against
+   the original. Keep required pairs together and leave gaps or competing branches unresolved.
+   Recheck disputed marks against the drawing before revising them.
 6. When blocked, read the complete current issue set. Resolve source-verifiable values from the
    evidence, but present every item requiring user judgment as one consolidated question. Submit
    only operations explicitly offered by the current issues and include the current version. For
@@ -134,6 +149,12 @@ not by rewording until the check passes.
    Agent review is the default. An import request authorizes this
    review without a separate user approval. Follow [Independent curve review](references/delegated-curve-review.md).
    Send `accept_curve` only for a reviewer-accepted curve with its exact current review fingerprint.
+   A measured fuse also requires `measurementReview` with `fingerprint` from
+   `package.measuredFuse.fingerprint`, the original `fuseMeasurement` as `target`, the reviewer's
+   independent five `anchors`, and their `currentTicks` and `timeTicks`. For each axis use two
+   labelled ticks at least a decade apart in page order as `{position,value}`. Positions are
+   x for amperes and y for seconds, in the same page points. Never copy the preparer's marks
+   as independent evidence.
    After calibration, metadata, association, redigitization, or render correction, retrieve both
    images and obtain a fresh independent decision for the new fingerprint. If images or a reviewer
    are unavailable, keep the curve pending and report the specific gap. Keep engineering choices

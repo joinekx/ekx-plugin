@@ -20,6 +20,11 @@ out of this first reading. Have the reviewer record the following observations i
   fast section. On a steep run, compare current at fixed time as well as time at fixed current.
 - Distinguish an actual end from clipping at the printed border. Inspect overlaps and the last
   visible segment closely. Never add a continuation from a different publication to match a table.
+- At a crossing, enlarge the unmarked area from the labels through the bend. Follow the direction
+  of the ink on both sides. At several separated time rulings where the possible paths diverge,
+  record the two adjacent printed current values that bracket the requested stroke. Include the
+  scale factor. Two strokes can fall between the same rulings. Check where each enters and
+  leaves any shared ink. Leave the choice unresolved when the original cannot distinguish them.
 
 ## Compare with the proposal after recording the source reading
 
@@ -43,18 +48,18 @@ Compare representative times with the manufacturer source. State any unproved in
 conditions separately: acceptance of source geometry does not prove installed study usability.
 A source ambiguity needing an engineer choice stays blocked until that choice is supplied.
 
-## Check rating patterns when applicable
+## Check the printed path and the pair
 
-1. Each curve falls as current rises. A vertical step (two points at one current) or a small dip of
-   a few percent near the slow top of a fuse curve is acceptable; EKX reads it conservatively.
-   Reject a reversal or loop large enough to change the curve's shape.
-2. For a melt/clear pair, total clear is never faster than minimum melt at the same current, and
-   the two curves have the same general shape.
-3. The rating sits in order among its neighbours: at the same time, a larger rating needs more
-   current. Curves of the same type for adjacent ratings do not cross, except in the last few
-   points near the fastest published time.
-4. The rating's shape and multiples match the line's pattern. Values about ten times off their
-   neighbours suggest a wrong label or unit.
+1. Compare the proposed line with every recorded interval. Neighbouring ratings can cross.
+   Reject a switch to another line even if the endpoints agree. A tenfold difference from
+   nearby ratings is a reason to recheck the label, units and multiplier.
+2. For a verified fuse limit, follow the original point order through turns and vertical steps.
+   Reject invented turns, missing branches and points rearranged by current. At each current
+   check every intersection, including both ends of a vertical step. EKX reads the fastest
+   minimum melting time and the slowest total clearing time.
+3. For the same part, rating and setting, total clearing must never be faster than minimum
+   melting anywhere in their shared current range. Check between stored points and on both
+   sides of jumps. Keep the separate published endpoints of the two curves.
 
 Do not judge a rating against a fixed time at a multiple of rating: time-delay rules differ by fuse
 class (Class J and RK time-delay fuses hold at least 10 s at 500%; Class CC, Class G and
