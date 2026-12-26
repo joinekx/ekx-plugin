@@ -12,8 +12,8 @@ validation, naming, connections, layout, collision avoidance, and project persis
 ## Connection
 
 Use the EKX MCP tools included with this plugin. Before interpreting customer material, inventory
-the callable EKX tools. Confirm that `create_single_line`, `revise_single_line`, and
-`get_single_line_import` are available. Offer sizing or another follow-on action only when its tool
+the callable EKX tools. Confirm that `create_single_line`, `revise_single_line`,
+`get_single_line_import`, and `search_catalog_parts` are available. Offer sizing or another follow-on action only when its tool
 is callable in the current session. If the connection is unavailable, stop and ask the user to
 connect EKX. Never ask the user to paste an API key into the conversation.
 
@@ -100,8 +100,13 @@ API. If the connected server is not `joinekx.com`, read the same `/docs/api/` pa
      ask for catalogue resolution. Do not silently treat a known size as unknown.
    - Select protective devices with at least a model number, part number, or variant. A
      manufacturer alone matches too many records and returns `CATALOG_SELECTOR_TOO_BROAD`.
-   - Before writing protective-device selectors, search `GET /api/v1/catalog-parts` (scope
-     `catalog:read`) and copy a returned row's `selectors`; do not probe with throwaway proposals.
+   - Before writing protective-device selectors, call `search_catalog_parts` with `kind`
+     `protection_device` and copy a returned row's `selectors`; do not probe with throwaway
+     proposals.
+   - When a cable's family is named loosely, such as "copper armoured 3C", call
+     `search_catalog_parts` with `kind` `cable` and copy the family's `selectors`. Pass its
+     `cableSeriesId` to see which sizes exist, and take a stated size's `conductorSize` and
+     `conductorSizeUnit` from there. The two IDs are not proposal selectors.
 
    Do not submit coordinates, spacing, handles, or routes.
 4. Unless the user explicitly names an existing target project, call `create_single_line` with a

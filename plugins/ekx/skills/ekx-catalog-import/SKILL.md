@@ -35,6 +35,12 @@ not the PowerShell `curl` alias, which sends a different request. If you cannot 
 shell, do not create the build. Tell the user to run you where you have network access, or to email
 the PDFs to support@joinekx.com so EKX makes the import for them. EKX has no browser upload.
 
+## Check the catalogue first
+
+Before importing a breaker, fuse, or relay, call `search_catalog_parts` with `kind`
+`protection_device` and its model or ordering code. If a record matches, tell the user it exists
+and whether `hasCurves` is true; import only what is missing. Trip units are not listed there.
+
 ## Choose the input
 
 - For Siemens time-current curves, [check EKX and EasyTCC first](references/siemens-characteristics-downloads.md).
