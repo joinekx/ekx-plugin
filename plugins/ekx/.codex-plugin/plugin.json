@@ -1,6 +1,6 @@
 {
   "name": "ekx",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "description": "Create and work with electrical engineering projects in EKX.",
   "author": {
     "name": "EKX"
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "EKX",
     "shortDescription": "Build and analyze electrical projects in EKX.",
-    "longDescription": "EKX connects Codex to electrical engineering workflows. Create editable single-line diagrams and import protection-device catalogue data from manufacturer PDFs or native ETAP exports.",
+    "longDescription": "EKX connects Codex to electrical engineering workflows. Create editable single-line diagrams, run arc flash and other studies, and import protection-device catalogue data from manufacturer PDFs or native ETAP exports.",
     "developerName": "EKX",
     "category": "Productivity",
     "capabilities": [
@@ -19,6 +19,7 @@
     ],
     "defaultPrompt": [
       "Create this single-line diagram in EKX from the attached drawing.",
+      "Run arc flash on my EKX project and list the results.",
       "Add this breaker and its PDF or native ETAP curves to my EKX catalogue."
     ]
   }

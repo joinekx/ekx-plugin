@@ -1,0 +1,11 @@
+interface:
+  display_name: "Full Study"
+  short_description: "Take drawings to a finished study in EKX"
+  default_prompt: "Use $ekx-full-study to do the arc flash study for the drawings in this folder."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "ekx"
+      description: "EKX study tools"
+      transport: "streamable_http"
+      url: "https://joinekx.com/mcp"

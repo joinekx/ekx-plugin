@@ -1,9 +1,9 @@
 # EKX plugin for AI agents
 
 This plugin connects Claude Code or Codex to [EKX](https://joinekx.com). The agent can then build
-single-line diagrams and import protection devices and their trip curves into your private
-catalogue. It adds the EKX connection and the import skills that tell the agent how to run each
-workflow. The agent signs in to EKX through your browser; you never give it an API key.
+single-line diagrams, change them, run studies, save the report, labels and drawings to your folder,
+and import protection devices and their trip curves into your private catalogue. It adds the EKX connection and the skills that tell the agent how
+to run each workflow. The agent signs in to EKX through your browser; you never give it an API key.
 
 ## Install in Claude Code
 

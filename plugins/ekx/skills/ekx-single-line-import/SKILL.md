@@ -62,14 +62,19 @@ API. If the connected server is not `joinekx.com`, read the same `/docs/api/` pa
    `user_clarification`, explicitly approved assumptions `assumed`, and remaining known study-data
    gaps `unresolved`. Submit each approved typical transformer field, `impedancePercent` and/or
    `xrRatio`, as `{ "state": "assumed", "basis": "ekx_typical" }`; EKX calculates the values from
-   the transformer type and rated kVA. If those inputs are missing or the user declines, leave the
+   the transformer's type, rated kVA, voltages and any stated impedance. If those inputs are missing or the user declines, leave the
    affected fields unresolved.
    Preserve source identity before submitting:
    - Create an identity map for every labeled in-scope component.
    - Name panel buses as `PANEL <tag>`: "Existing Panel 'LPO'" becomes `PANEL LPO`, and
      "Existing Panel P" becomes `PANEL P`. Keep the complete source wording in `description` or
      evidence. EKX studies a low-voltage panel bus as a panelboard. When the drawing shows another
-     enclosure, such as a switchboard, MCC, or switchgear, set the bus's `equipmentClass`.
+     enclosure, such as a switchboard, MCC, or switchgear, set the bus's `equipmentClass`. A main
+     switch, distribution switchboard or meter centre is not a panelboard: the class sets the arc
+     gap and enclosure behind its incident energy.
+   - Give a transformer its nameplate `impedancePercent`, and its `transformerConstruction` when the
+     drawing or submittal shows it: `dry_type` or `other_than_dry_type`. Its typical X/R depends on
+     both.
    - Submit other bus and utility names as the drawing writes them, such as `MAIN DISCONNECT C`.
      EKX shortens a long one to a tag that fits, such as `MAIN DISC C`.
    - When the drawing does not label a cable or protective device, give it a descriptive name longer
@@ -135,11 +140,11 @@ API. If the connected server is not `joinekx.com`, read the same `/docs/api/` pa
    receipt. Treat a missing verification report or any mismatch as an import failure. Do not claim
    a study is available when required inputs remain unresolved.
 
-An applied build is an immutable audit record and cannot be revised. If the saved project needs a
-later correction, explain the proposed changes and obtain explicit approval to merge them. Then call
-`create_single_line` with `target.kind` set to `existing_project`, the applied project ID, a complete
-corrected proposal, and a fresh idempotency key. This creates a separate audited build and preserves
-the original import record.
+An applied build is an immutable audit record and cannot be revised. When the saved project needs a
+later correction, change only what is wrong with `edit_project`, as the `ekx-full-study` skill
+describes. To add a whole new area from another drawing, explain the additions, obtain explicit
+approval to merge them, then call `create_single_line` with `target.kind` set to `existing_project`,
+the project ID, a complete proposal for that area, and a fresh idempotency key.
 
 The user's request to create or import the attached SLD authorizes one new EKX project. It does not
 authorize merging into, overwriting, archiving, or deleting an existing project unless the user

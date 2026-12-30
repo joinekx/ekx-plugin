@@ -1,8 +1,8 @@
 {
   "name": "ekx",
   "displayName": "EKX",
-  "version": "0.3.0",
-  "description": "Create single-line diagrams and import protection-device catalogue data from manufacturer PDFs or native ETAP exports in EKX.",
+  "version": "0.5.0",
+  "description": "Create single-line diagrams, run studies, save the study documents, and import protection-device catalogue data from manufacturer PDFs or native ETAP exports in EKX.",
   "author": {
     "name": "EKX",
     "url": "https://joinekx.com"
