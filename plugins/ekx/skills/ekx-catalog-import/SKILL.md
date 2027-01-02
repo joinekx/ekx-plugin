@@ -62,9 +62,11 @@ and whether `hasCurves` is true; import only what is missing. Trip units are not
   Both inputs use the same process, review, revise, and persisted-result tools.
 - Download the applicable original manufacturer tripping PDF to double-check ETAP units, settings,
   boundary meaning, and applicability. A nominal manufacturer line need not equal a tolerance band.
-  The manufacturer's published curve or drawing governs; differing ETAP values are recorded, not
-  used. Report discrepancies; do not reshape native points to force agreement. Keep this comparison
-  separate from PDF digitization and do not claim ETAP was verified when the reference is unavailable.
+  The manufacturer's published curve or drawing governs (including for the electronic adapter), and
+  differing ETAP values are recorded, not used, except for the documented HJD native curve and
+  BLH/QRH2 instantaneous pickup in [Native ETAP imports](references/native-etap-imports.md). Report
+  discrepancies; do not reshape native points to force agreement. Keep this comparison separate
+  from PDF digitization and do not claim ETAP was verified when the reference is unavailable.
 
 ## Names
 
